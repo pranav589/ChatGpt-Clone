@@ -1,5 +1,6 @@
 "use server";
 
+import type { Branch } from "@/lib/generated/prisma/client";
 import { requireUser } from "@/features/auth/action/require-user";
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
@@ -184,7 +185,7 @@ export async function forkAndEditMessage(
     where: { conversationId },
   });
 
-  const branchMap = new Map(allBranches.map((b) => [b.id, b]));
+  const branchMap = new Map(allBranches.map((b: Branch) => [b.id, b]));
 
   // Find parent message (fork point)
   const parentId = getMessageParentId(targetMessage, allMessages, branchMap);

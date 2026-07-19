@@ -140,7 +140,7 @@ export async function loadChatMessages(
     where: { conversationId },
   });
 
-  const branchMap = new Map(allBranches.map((b) => [b.id, b]));
+  const branchMap = new Map(allBranches.map((b: Branch) => [b.id, b]));
 
   // Cache parent IDs for sibling checking
   const messageParentIds = new Map<string, string | null>();
