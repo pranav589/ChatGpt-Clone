@@ -14,8 +14,8 @@ export function getMessageParentId(
   const branch = branchMap.get(message.branchId || "");
   if (!branch) return null;
 
-  const branchMessages = allMessages.filter((m) => m.branchId === branch.id);
-  const index = branchMessages.findIndex((m) => m.id === message.id);
+  const branchMessages = allMessages.filter((m: Message) => m.branchId === branch.id);
+  const index = branchMessages.findIndex((m: Message) => m.id === message.id);
 
   if (index > 0) {
     return branchMessages[index - 1].id;

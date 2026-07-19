@@ -149,20 +149,20 @@ export async function loadChatMessages(
   }
 
   return activeRows
-    .map((row) => {
+    .map((row: Message) => {
       const parentId = messageParentIds.get(row.id) ?? null;
       // Siblings are other messages sharing the exact same parent ID
       const siblings = allMessages.filter(
-        (m) => messageParentIds.get(m.id) === parentId
+        (m: Message) => messageParentIds.get(m.id) === parentId
       );
-      const currentIdx = siblings.findIndex((s) => s.id === row.id);
+      const currentIdx = siblings.findIndex((s: Message) => s.id === row.id);
 
       return {
         id: row.id,
         role: (row.role === "ASSISTANT" ? "assistant" : "user") as "assistant" | "user",
         parts: toUIMessageParts(row.parts, row.content),
         metadata: {
-          siblings: siblings.map((s) => ({
+          siblings: siblings.map((s: Message) => ({
             messageId: s.id,
             branchId: s.branchId,
             branchName: branchMap.get(s.branchId || "")?.name || "Branch",

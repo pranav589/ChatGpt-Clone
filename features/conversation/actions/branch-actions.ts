@@ -143,7 +143,7 @@ export async function deleteBranch(conversationId: string, branchId: string) {
 
   // If the active branch was deleted, switch to another branch
   if (conversation.activeBranchId === branchId) {
-    const remainingBranch = conversation.branches.find((b) => b.id !== branchId);
+    const remainingBranch = conversation.branches.find((b: Branch) => b.id !== branchId);
     if (remainingBranch) {
       await prisma.conversation.update({
         where: { id: conversationId },
