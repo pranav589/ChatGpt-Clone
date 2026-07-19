@@ -13,6 +13,7 @@ export type ConversationListItem = {
     lastMessageAt: Date;
     createdAt: Date;
     updatedAt: Date;
+    activeBranchId?: string | null;
 };
 
 
@@ -66,6 +67,7 @@ export async function listConversations(): Promise<ConversationListItem[]> {
             lastMessageAt: true,
             createdAt: true,
             updatedAt: true,
+            activeBranchId: true,
         },
     })
 }
@@ -78,11 +80,25 @@ export async function listConversations(): Promise<ConversationListItem[]> {
 export async function createConversation(title = "New Chat") {
     const user = await requireUser();
 
-    return prisma.conversation.create({
-        data: {
-            userId: user.id,
-            title: title.trim() || "New Chat",
-        },
+    return prisma.$transaction(async (tx) => {
+        const conversation = await tx.conversation.create({
+            data: {
+                userId: user.id,
+                title: title.trim() || "New Chat",
+            },
+        });
+
+        const mainBranch = await tx.branch.create({
+            data: {
+                conversationId: conversation.id,
+                name: "Main",
+            },
+        });
+
+        return tx.conversation.update({
+            where: { id: conversation.id },
+            data: { activeBranchId: mainBranch.id },
+        });
     });
 }
 

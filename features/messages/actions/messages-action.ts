@@ -42,7 +42,7 @@ export async function listMessages(
   
     return prisma.message.findMany({
       where: { conversationId },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
         id: true,
         conversationId: true,

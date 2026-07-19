@@ -40,6 +40,9 @@ model Conversation {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   messages Message[]
+  branches Branch[]
+  activeBranchId String?   @unique
+  activeBranch   Branch?   @relation("ActiveBranch", fields: [activeBranchId], references: [id], onDelete: SetNull)
 
   @@index([userId, lastMessageAt(sort: Desc)])
   @@index([userId, isPinned, lastMessageAt(sort: Desc)])
@@ -73,6 +76,26 @@ model Message {
    createdAt DateTime @default(now())
    updatedAt DateTime @updatedAt
 
+   branchId       String?
+   branch         Branch?   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+   forkedBranches Branch[]  @relation("ForkedFromMessage")
+
    @@index([conversationId, createdAt(sort: Desc)])
-   
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  conversationId String
+  name           String
+  forkedFromId   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  forkedFrom     Message?     @relation("ForkedFromMessage", fields: [forkedFromId], references: [id], onDelete: SetNull)
+
+  messages       Message[]
+  activeForConversation Conversation? @relation("ActiveBranch")
+
+  @@index([conversationId])
 }
