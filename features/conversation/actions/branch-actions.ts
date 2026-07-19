@@ -185,7 +185,7 @@ export async function forkAndEditMessage(
     where: { conversationId },
   });
 
-  const branchMap = new Map(allBranches.map((b: Branch) => [b.id, b]));
+  const branchMap = new Map<string, Branch>(allBranches.map((b: Branch) => [b.id, b]));
 
   // Find parent message (fork point)
   const parentId = getMessageParentId(targetMessage, allMessages, branchMap);
